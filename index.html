@@ -36,6 +36,49 @@
       overflow-x: hidden;
       width: 100%;
     }
+
+    /* פס אנימציית עגלת קניות בראש דף הבית (5 הלוך-חזור ואז עצירה) */
+    #topCartLane {
+      width: 100%;
+      height: 30px;
+      background: linear-gradient(90deg, #f0fdfa 0%, #fff7ed 50%, #f0fdfa 100%);
+      border-bottom: 1px solid #e5e7eb;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      direction: ltr;
+    }
+
+    .top-cart-runner {
+      position: absolute;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 16px;
+      line-height: 1;
+      will-change: transform;
+      animation: cartRoundTrip 2.6s ease-in-out 5 forwards;
+    }
+
+    @keyframes cartRoundTrip {
+      0% {
+        transform: translateX(0) scaleX(1);
+      }
+      49.9% {
+        transform: translateX(calc(100vw - 44px)) scaleX(1);
+      }
+      50% {
+        transform: translateX(calc(100vw - 44px)) scaleX(-1);
+      }
+      99.9% {
+        transform: translateX(0) scaleX(-1);
+      }
+      100% {
+        transform: translateX(0) scaleX(1);
+      }
+    }
     
     /* Admin Edit Highlights */
     body.admin-edit-mode .editable-text {
@@ -1699,6 +1742,11 @@
 
   <!-- ==================== 3. סרגל ניווט עליון (מוגבה מעט מתחת ללוגו) ==================== -->
   <header class="bg-white shadow-sm sticky top-0 z-40" id="mainHeader">
+    <!-- פס אנימציה: עגלת קניות נוסעת משמאל לימין הלוך וחזור 5 פעמים ואז נעצרת -->
+    <div id="topCartLane" aria-hidden="true">
+      <span class="top-cart-runner" title="HOLA">🛒</span>
+    </div>
+
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-2.5 pb-4 flex items-center justify-between gap-2 relative">
       
       <!-- צד ימין: לחצן סליידר + התחברות -->
@@ -2265,7 +2313,7 @@
               <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
               <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
               <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
             <span>המשך עם Google</span>
           </button>
@@ -5114,61 +5162,57 @@
       ];
       if (layout === 'pip') return [
         { x: 0.02, y: 0.02, w: 0.96, h: 0.96 },
-        { x: 0.54, y: 0.54, w: 0.38, h: 0.38 }
+        { x: 0.56, y: 0.56, w: 0.38, h: 0.38 }
       ];
       return [
-        { x: 0.05, y: 0.05, w: 0.58, h: 0.58 },
-        { x: 0.37, y: 0.37, w: 0.58, h: 0.58 }
+        { x: 0.04, y: 0.04, w: 0.56, h: 0.56 },
+        { x: 0.40, y: 0.40, w: 0.56, h: 0.56 }
       ];
     }
 
     window.peSetCollageLayout = (layout, el) => {
       peCollageLayout = layout;
       peIsDirty = true;
-      pePanel.querySelectorAll('.pe-collage-thumb').forEach(c => c.classList.remove('selected'));
+      pePanel.querySelectorAll('.pe-collage-thumb').forEach(t => t.classList.remove('selected'));
       if (el) el.classList.add('selected');
-      peRenderInteractiveCollage();
+      peRenderCollageBlocks();
     };
 
-    function peRenderInteractiveCollage() {
-      peCtx.fillStyle = '#ffffff';
-      peCtx.fillRect(0, 0, peMainCanvas.width, peMainCanvas.height);
+    function peRenderCollageBlocks() {
       peInteractiveLayer.innerHTML = '';
-
       const rects = peGetLayoutRects(peCollageLayout);
-      rects.forEach((r, idx) => {
-        const b = peCollageBlocks[idx];
-        const div = document.createElement('div');
-        div.className = 'pe-collage-block';
-        div.style.left = (r.x * 100) + '%';
-        div.style.top = (r.y * 100) + '%';
-        div.style.width = (r.w * 100) + '%';
-        div.style.height = (r.h * 100) + '%';
-        div.style.zIndex = idx + 1;
 
-        if (b && b.url) {
-          div.style.backgroundImage = `url('${b.url}')`;
-          div.style.backgroundPosition = `${b.imgOffsetX}% ${b.imgOffsetY}%`;
+      rects.forEach((r, idx) => {
+        const block = document.createElement('div');
+        block.className = 'pe-collage-block';
+        block.style.left = (r.x * 100) + '%';
+        block.style.top = (r.y * 100) + '%';
+        block.style.width = (r.w * 100) + '%';
+        block.style.height = (r.h * 100) + '%';
+        if (peCollageLayout === 'pip' && idx === 1) block.style.zIndex = '5';
+
+        const bData = peCollageBlocks[idx] || { img: null, url: '', imgOffsetX: 50, imgOffsetY: 50 };
+        if (bData.url) {
+          block.style.backgroundImage = `url(${bData.url})`;
+          block.style.backgroundPosition = `${bData.imgOffsetX}% ${bData.imgOffsetY}%`;
         } else {
-          div.innerHTML = `<span class="pe-collage-block-badge">+ תמונה ${idx + 1}</span>`;
+          block.innerHTML = `<span class="pe-collage-block-badge">+ תמונה ${idx + 1}</span>`;
         }
 
-        div.addEventListener('pointerdown', (e) => {
+        block.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
           peActiveDrag = {
             type: 'collage',
             idx,
-            data: b,
-            el: div,
-            startX: clientX,
-            startY: clientY,
-            moved: false
+            data: bData,
+            el: block,
+            moved: false,
+            startX: e.touches ? e.touches[0].clientX : e.clientX,
+            startY: e.touches ? e.touches[0].clientY : e.clientY
           };
         });
 
-        peInteractiveLayer.appendChild(div);
+        peInteractiveLayer.appendChild(block);
       });
     }
 
@@ -5179,20 +5223,9 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          if (peCurrentTool === 'collage') {
-            peCollageBlocks[peTargetBlockIdx] = {
-              img,
-              url: ev.target.result,
-              imgOffsetX: 50,
-              imgOffsetY: 50
-            };
-            peIsDirty = true;
-            peRenderInteractiveCollage();
-          } else if (peCurrentTool === 'blend') {
-            peBlendSecondImg = img;
-            peIsDirty = true;
-            peRenderBlendPreview();
-          }
+          peCollageBlocks[peTargetBlockIdx] = { img, url: ev.target.result, imgOffsetX: 50, imgOffsetY: 50 };
+          peIsDirty = true;
+          peRenderCollageBlocks();
         };
         img.src = ev.target.result;
       };
@@ -5201,20 +5234,23 @@
     });
 
     function peBakeCollageToCanvas() {
-      const W = peMainCanvas.width, H = peMainCanvas.height;
-      peCtx.fillStyle = '#ffffff';
-      peCtx.fillRect(0, 0, W, H);
-
       const rects = peGetLayoutRects(peCollageLayout);
+      peCtx.fillStyle = '#ffffff';
+      peCtx.fillRect(0, 0, peMainCanvas.width, peMainCanvas.height);
+
       rects.forEach((r, idx) => {
         const b = peCollageBlocks[idx];
-        const dx = r.x * W, dy = r.y * H, dw = r.w * W, dh = r.h * H;
-        peCtx.save();
-        peCtx.beginPath();
-        peCtx.rect(dx, dy, dw, dh);
-        peCtx.clip();
+        const dx = r.x * peMainCanvas.width;
+        const dy = r.y * peMainCanvas.height;
+        const dw = r.w * peMainCanvas.width;
+        const dh = r.h * peMainCanvas.height;
 
         if (b && b.img) {
+          peCtx.save();
+          peCtx.beginPath();
+          peCtx.rect(dx, dy, dw, dh);
+          peCtx.clip();
+
           const imgRatio = b.img.width / b.img.height;
           const boxRatio = dw / dh;
           let drawW, drawH;
@@ -5225,143 +5261,167 @@
             drawW = dw;
             drawH = dw / imgRatio;
           }
-          const ox = dx - (drawW - dw) * (b.imgOffsetX / 100);
-          const oy = dy - (drawH - dh) * (b.imgOffsetY / 100);
-          peCtx.drawImage(b.img, ox, oy, drawW, drawH);
+          const offsetX = dx - (drawW - dw) * (b.imgOffsetX / 100);
+          const offsetY = dy - (drawH - dh) * (b.imgOffsetY / 100);
+
+          peCtx.drawImage(b.img, offsetX, offsetY, drawW, drawH);
+          peCtx.restore();
         } else {
-          peCtx.fillStyle = '#cbd5e1';
+          peCtx.fillStyle = '#e5e7eb';
           peCtx.fillRect(dx, dy, dw, dh);
         }
-        peCtx.restore();
         peCtx.strokeStyle = '#ffffff';
         peCtx.lineWidth = 4;
         peCtx.strokeRect(dx, dy, dw, dh);
       });
-
       peInteractiveLayer.innerHTML = '';
     }
 
     // 7. שילוב (בלנד)
-    let peBlendSecondImg = null;
-    let peBlendAlpha = 0.5;
-    let peBlendMode = 'source-over';
-    let peBlendBgOnTop = false;
+    let peBlendImg = null;
+    let peBlendMode = 'screen';
+    let peBlendOpacity = 0.65;
+    let peBlendSwapPosition = 0;
 
     function peSetupBlendTool() {
-      peBlendSecondImg = null;
-      peBlendAlpha = 0.5;
-      peBlendMode = 'source-over';
-      peBlendBgOnTop = false;
+      peBlendImg = null;
+      peBlendMode = 'screen';
+      peBlendOpacity = 0.65;
+      peBlendSwapPosition = 0;
 
       pePanel.innerHTML = `
         <div class="pe-panel-header">
-          <span class="pe-panel-title">שילוב</span>
+          <span class="pe-panel-title">שילוב (בלנד)</span>
           <button type="button" class="pe-btn-undo-tool" onclick="peUndoLastToolAction()">↩ חזור</button>
           <button type="button" class="pe-btn-apply-tool" onclick="peCommitCurrentTool()">✔ שמור</button>
         </div>
         <div class="pe-layer-swap-box">
-          <span>תמונה עליונה</span>
-          <input type="range" class="pe-mini-swap-slider" min="0" max="1" step="1" value="0" onchange="peToggleBlendLayerOrder(this.value)">
-          <span>רקע עליון</span>
+          <span>תמונה ראשית</span>
+          <input type="range" min="0" max="1" step="1" value="0" class="pe-mini-swap-slider" oninput="peSetBlendSwap(this.value)" title="החלף סדר שכבות">
+          <span>תמונה משולבת</span>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="pe-btn-top primary" onclick="document.getElementById('pe-single-slot-upload').click()">➕ בחר רקע / תמונה</button>
-          <select class="pe-btn-top" onchange="peBlendMode=this.value; peRenderBlendPreview()">
-            <option value="source-over">רגיל</option>
-            <option value="multiply">הכפלה</option>
-            <option value="screen">הבהרה</option>
-            <option value="overlay">שכבת-על</option>
+          <label class="pe-btn-top primary" style="cursor:pointer;">
+            + בחר תמונה לשילוב
+            <input type="file" accept="image/*" hidden onchange="peLoadBlendImg(this.files[0])">
+          </label>
+          <select onchange="peBlendMode=this.value; peRenderBlend()" class="pe-btn-top">
+            <option value="screen">בהיר (Screen)</option>
+            <option value="multiply">כהה (Multiply)</option>
+            <option value="overlay">קונטרסט (Overlay)</option>
+            <option value="darken">החשכה (Darken)</option>
+            <option value="lighten">הבהרה (Lighten)</option>
           </select>
         </div>
         <div class="pe-slider-row">
           <label>שקיפות</label>
-          <input type="range" min="0.1" max="1" step="0.05" value="0.5" oninput="peBlendAlpha=Number(this.value); this.nextElementSibling.textContent=Math.round(this.value*100)+'%'; peRenderBlendPreview()">
-          <span>50%</span>
+          <input type="range" min="0" max="1" step="0.05" value="0.65" oninput="peBlendOpacity=Number(this.value); this.nextElementSibling.textContent=Math.round(this.value*100)+'%'; peRenderBlend()">
+          <span>65%</span>
         </div>
       `;
     }
 
-    window.peToggleBlendLayerOrder = (val) => {
-      peBlendBgOnTop = (Number(val) === 1);
-      peIsDirty = true;
-      peRenderBlendPreview();
+    window.peSetBlendSwap = (val) => {
+      peBlendSwapPosition = Number(val);
+      peRenderBlend();
     };
 
-    function peRenderBlendPreview() {
+    window.peLoadBlendImg = (file) => {
+      if (!file) return;
+      pePushToolUndo();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          peBlendImg = img;
+          peIsDirty = true;
+          peRenderBlend();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function peRenderBlend() {
+      if (!peBlendImg) return;
       peCtx.clearRect(0, 0, peMainCanvas.width, peMainCanvas.height);
 
-      if (!peBlendSecondImg) {
-        peCtx.drawImage(peSnapshotCanvas, 0, 0);
-        return;
-      }
+      const bottomImg = peBlendSwapPosition === 1 ? peBlendImg : peSnapshotCanvas;
+      const topImg = peBlendSwapPosition === 1 ? peSnapshotCanvas : peBlendImg;
 
-      if (!peBlendBgOnTop) {
-        peCtx.drawImage(peSnapshotCanvas, 0, 0);
-        peCtx.save();
-        peCtx.globalAlpha = peBlendAlpha;
-        peCtx.globalCompositeOperation = peBlendMode;
-        peCtx.drawImage(peBlendSecondImg, 0, 0, peMainCanvas.width, peMainCanvas.height);
-        peCtx.restore();
-      } else {
-        peCtx.drawImage(peBlendSecondImg, 0, 0, peMainCanvas.width, peMainCanvas.height);
-        peCtx.save();
-        peCtx.globalAlpha = peBlendAlpha;
-        peCtx.globalCompositeOperation = peBlendMode;
-        peCtx.drawImage(peSnapshotCanvas, 0, 0);
-        peCtx.restore();
-      }
+      peCtx.globalAlpha = 1;
+      peCtx.globalCompositeOperation = 'source-over';
+      peCtx.drawImage(bottomImg, 0, 0, peMainCanvas.width, peMainCanvas.height);
+
+      peCtx.globalAlpha = peBlendOpacity;
+      peCtx.globalCompositeOperation = peBlendMode;
+      peCtx.drawImage(topImg, 0, 0, peMainCanvas.width, peMainCanvas.height);
+
+      peCtx.globalAlpha = 1;
+      peCtx.globalCompositeOperation = 'source-over';
     }
 
     // 8. אימוג'י
-    let peEmojiItems = [];
-    let peEmojiScale = 1;
+    let pePlacedEmojis = [];
+    let peSelectedEmojiId = null;
+
+    const PE_EMOJI_LIST = [
+      '😀','😂','🥰','😎','🤩','🥳','😭','😡','🤯','😴',
+      '❤️','🧡','💛','💚','💙','💜','🖤','🤍','💖','💘',
+      '🔥','✨','⭐','🌟','💫','💥','🎉','🎊','🎈','🎁',
+      '🦋','🌸','🌹','🌻','🌈','☀️','🌙','⚡','🍀','🍎',
+      '👍','👎','👏','🙌','🙏','✌️','🤘','👌','💪','👑'
+    ];
 
     function peSetupEmojiTool() {
-      peEmojiItems = [];
-      peEmojiScale = 1;
-      const emojis = [
-        '😀','😂','😍','🥰','😎','🥳','🤩','😭','😡','😱',
-        '❤️','💖','💔','🔥','✨','⭐','🌈','🎉','🎂','🎁',
-        '👍','👏','🙏','💪','👑','🦋','🌸','🌹','🍕','☕'
-      ];
+      pePlacedEmojis = [];
+      peSelectedEmojiId = null;
+      peInteractiveLayer.innerHTML = '';
+
+      const cellsHtml = PE_EMOJI_LIST.map(em =>
+        `<div class="pe-emoji-cell" onclick="peAddEmojiToCanvas('${em}')">${em}</div>`
+      ).join('');
+
       pePanel.innerHTML = `
         <div class="pe-panel-header">
-          <span class="pe-panel-title">אימוג'י</span>
-          <button type="button" class="pe-btn-undo-tool" onclick="peUndoLastEmoji()">↩ חזור</button>
-          <button type="button" class="pe-btn-apply-tool" onclick="peCommitCurrentTool()">✔ שמור</button>
+          <span class="pe-panel-title">אימוג'ים</span>
+          <button type="button" class="pe-btn-undo-tool" onclick="peUndoLastToolAction()">↩ חזור</button>
+          <button type="button" class="pe-btn-apply-tool" onclick="peCommitCurrentTool()">✔ הטמע</button>
         </div>
         <div class="pe-slider-row">
           <label>גודל</label>
-          <input type="range" min="0.5" max="2.5" step="0.1" value="1" oninput="peUpdateAllEmojisScale(this.value)">
+          <input type="range" id="pe-emoji-scale-slider" min="0.5" max="2.6" step="0.1" value="1" oninput="peUpdateSelectedEmojiScale(this)">
           <span>100%</span>
         </div>
         <div class="pe-emoji-grid-five">
-          ${emojis.map(e => `<div class="pe-emoji-cell" onclick="peSpawnEmoji('${e}')">${e}</div>`).join('')}
+          ${cellsHtml}
         </div>
       `;
     }
 
-    window.peUndoLastEmoji = () => {
-      if (peEmojiItems.length === 0) return;
-      const last = peEmojiItems.pop();
-      if (last && last.el) last.el.remove();
-    };
-
-    window.peSpawnEmoji = (char) => {
+    window.peAddEmojiToCanvas = (em) => {
+      pePushToolUndo();
       peIsDirty = true;
-      const item = { char, x: 0.5, y: 0.5, scale: peEmojiScale, el: null };
-      peEmojiItems.push(item);
+      const id = 'em_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const item = { id, char: em, x: 0.5, y: 0.5, scale: 1 };
+      pePlacedEmojis.push(item);
 
       const el = document.createElement('div');
+      el.id = id;
       el.className = 'pe-floating-item';
       el.style.border = 'none';
       el.style.fontSize = '54px';
-      el.style.transform = `translate(-50%, -50%) scale(${peEmojiScale})`;
-      el.textContent = char;
-      item.el = el;
+      el.textContent = em;
+      peInteractiveLayer.appendChild(el);
 
       el.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
+        peSelectedEmojiId = id;
+        const sl = document.getElementById('pe-emoji-scale-slider');
+        if (sl) {
+          sl.value = item.scale;
+          sl.nextElementSibling.textContent = Math.round(item.scale * 100) + '%';
+        }
         peActiveDrag = {
           type: 'emoji',
           data: item,
@@ -5371,30 +5431,35 @@
         };
       });
 
-      peInteractiveLayer.appendChild(el);
+      peSelectedEmojiId = id;
     };
 
-    window.peUpdateAllEmojisScale = (val) => {
-      peEmojiScale = Number(val);
-      peEmojiItems.forEach(item => {
-        item.scale = peEmojiScale;
-        item.el.style.transform = `translate(-50%, -50%) scale(${peEmojiScale})`;
-      });
+    window.peUpdateSelectedEmojiScale = (inputEl) => {
+      const item = pePlacedEmojis.find(e => e.id === peSelectedEmojiId);
+      if (!item) return;
+      item.scale = Number(inputEl.value);
+      inputEl.nextElementSibling.textContent = Math.round(item.scale * 100) + '%';
+      const el = document.getElementById(item.id);
+      if (el) el.style.transform = `translate(-50%, -50%) scale(${item.scale})`;
     };
 
     function peBakeEmojisToCanvas() {
       const rect = peInteractiveLayer.getBoundingClientRect();
       const ratio = peMainCanvas.width / rect.width;
-      peEmojiItems.forEach(item => {
-        peCtx.save();
-        peCtx.font = `${Math.round(54 * item.scale * ratio)}px Arial`;
+
+      pePlacedEmojis.forEach(item => {
+        const cx = item.x * peMainCanvas.width;
+        const cy = item.y * peMainCanvas.height;
+        const size = Math.round(54 * item.scale * ratio);
+        peCtx.font = `${size}px Arial`;
         peCtx.textAlign = 'center';
         peCtx.textBaseline = 'middle';
-        peCtx.fillText(item.char, item.x * peMainCanvas.width, item.y * peMainCanvas.height);
-        peCtx.restore();
+        peCtx.fillText(item.char, cx, cy);
       });
+
+      pePlacedEmojis = [];
+      peSelectedEmojiId = null;
       peInteractiveLayer.innerHTML = '';
-      peEmojiItems = [];
     }
   </script>
 </body>
